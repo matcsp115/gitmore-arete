@@ -1,0 +1,76 @@
+# gitmore-arete
+
+Dashboard apps for arete.
+
+**arete connections** is a dashboard to manage email accounts and social media
+connections in one place: Gmail, Outlook, Instagram, Facebook, Threads, X, and
+LinkedIn.
+
+## What v1 does
+
+- Connection cards for each email/social provider, with search and filters
+- Connection summary: connected, email, social, ready-to-connect counts
+- Official OAuth sign-in per provider (the dashboard never asks for a password)
+- Backend OAuth authorization-code flow, with PKCE where the provider supports it
+- Unified inbox area (demo items until provider sync is added)
+- Draft composer saved in the browser
+- Activity log saved in the browser
+- No frontend dependencies; backend uses only Node.js built-ins
+
+## Run it
+
+Requires Node.js 18+.
+
+```bash
+cp .env.example .env   # then fill in the providers you want
+npm start
+```
+
+Open <http://localhost:3000>.
+
+Without any `.env` values the dashboard still runs; clicking Connect shows the
+exact callback URL and setup needed for that provider.
+
+## Connect a provider
+
+For each provider: create a developer app, register the callback URL, put the
+client ID/secret in `.env`, restart the server, then click **Connect** in the
+dashboard and approve access on the provider's own sign-in page.
+
+| Provider | Developer console | Callback URL (local) | Env vars |
+| --- | --- | --- | --- |
+| Gmail | Google Cloud Console | `http://localhost:3000/auth/gmail/callback` | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` |
+| Outlook | Microsoft Entra ID | `http://localhost:3000/auth/outlook/callback` | `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` |
+| Instagram | Meta for Developers | `http://localhost:3000/auth/instagram/callback` | `META_APP_ID`, `META_APP_SECRET` |
+| Facebook | Meta for Developers | `http://localhost:3000/auth/facebook/callback` | `META_APP_ID`, `META_APP_SECRET` |
+| Threads | Meta for Developers | `http://localhost:3000/auth/threads/callback` | `THREADS_APP_ID`, `THREADS_APP_SECRET` |
+| X | X Developer Portal | `http://localhost:3000/auth/x/callback` | `X_CLIENT_ID`, `X_CLIENT_SECRET` |
+| LinkedIn | LinkedIn Developers | `http://localhost:3000/auth/linkedin/callback` | `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` |
+
+For production, set `BASE_URL` to your public HTTPS URL and register the
+matching production callback URLs with each provider. Several providers require
+app review before scopes such as publishing or mail sending work for other users.
+
+## Security notes
+
+- Secrets live only in `.env` on the server. `.env` is git-ignored; never commit it.
+- Access/refresh tokens are never sent to the browser.
+- This starter keeps tokens **in memory only** — restarting disconnects accounts.
+  Before real use, add: user login, encrypted token storage in a database, HTTPS,
+  CSRF protection, rate limiting, token refresh/revocation, and audit logging.
+- Request the smallest scopes you need. Read-only first is a good default.
+
+## Files
+
+- `index.html` — dashboard structure
+- `styles.css` — dark-brown / olive / gold AP theme
+- `app.js` — provider cards, filters, inbox, drafts, activity
+- `server.js` — static server + OAuth connect/callback/disconnect endpoints
+- `.env.example` — provider credentials template (no real secrets)
+
+## Next steps
+
+1. Fetch account profile after OAuth so cards show the connected username/email.
+2. Sync Gmail/Outlook messages into the unified inbox.
+3. Add social post scheduling and per-account analytics.
+4. Move tokens to encrypted database storage with refresh handling.
