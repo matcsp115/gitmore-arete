@@ -199,6 +199,13 @@ const server = http.createServer(async (req, res) => {
   const parts = url.pathname.split("/").filter(Boolean);
 
   try {
+    if (url.pathname === "/api/inbox") {
+      const emailProviders = ["gmail", "outlook", "gmail2", "outlook2"];
+      const connectedAccounts = emailProviders.filter((id) => tokens.has(id));
+      // Mail sync adapters fill this list after OAuth connection.
+      // Shape: { id, account, from, subject, date, snippet }
+      return sendJson(res, 200, { emails: [], connectedAccounts, checkedAt: new Date().toISOString() });
+    }
     if (url.pathname === "/api/connections") {
       const connections = Object.fromEntries(Object.entries(PROVIDERS).map(([id, provider]) => [id, {
         configured: isConfigured(provider),

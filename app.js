@@ -311,3 +311,64 @@ $("add-verified-email").addEventListener("click", () => {
   renderVerifiedEmails();
 });
 renderVerifiedEmails();
+
+// ---- Email alerts for verified accounts ----
+let alertsEnabled = store("arete-email-alerts-enabled", false);
+let seenEmailIds = new Set(store("arete-seen-email-ids", []));
+function renderAlertStatus(message) {
+  $("alert-status").textContent = message || (alertsEnabled
+    ? "Email alerts on. Checking connected verified accounts every minute."
+    : "Alerts off.");
+}
+function showEmailAlert(email) {
+  const item = document.createElement("li");
+  item.innerHTML = `<strong>New email · ${escapeHtml(email.account || "verified email")}</strong><span>${escapeHtml(email.from || "")} — ${escapeHtml(email.subject || "(no subject)")}</span>`;
+  $("email-alerts").prepend(item);
+  logActivity(`New email alert: ${email.subject || email.from || "new email"}`);
+  if ("Notification" in window && Notification.permission === "granted") {
+    new Notification("arete — new email", {
+      body: `${email.account || "Verified email"}: ${email.from || ""} ${email.subject || ""}`.trim()
+    });
+  }
+}
+async function checkEmailAlerts() {
+  if (!alertsEnabled) return;
+  try {
+    const response = await fetch("/api/inbox", { headers: { accept: "application/json" } });
+    if (!response.ok) throw new Error("inbox unavailable");
+    const data = await response.json();
+    const verified = new Set(verifiedEmails.map((item) => item.email));
+    for (const email of data.emails || []) {
+      const id = String(email.id || `${email.account}-${email.date}-${email.subject}`);
+      const isVerifiedAccount = !verified.size || verified.has(String(email.account || "").toLowerCase())
+        || ["gmail", "outlook", "gmail2", "outlook2"].includes(email.account);
+      if (isVerifiedAccount && !seenEmailIds.has(id)) {
+        seenEmailIds.add(id);
+        showEmailAlert(email);
+      }
+    }
+    save("arete-seen-email-ids", [...seenEmailIds].slice(-500));
+    renderAlertStatus(data.connectedAccounts?.length
+      ? `Email alerts on for ${data.connectedAccounts.join(", ")}. Last checked ${new Date(data.checkedAt).toLocaleTimeString()}.`
+      : "Email alerts on. Waiting for a verified email account to be connected and synced.");
+  } catch {
+    renderAlertStatus("Email alerts on. Waiting for the dashboard backend / mail sync — GitHub Pages alone cannot read your inbox.");
+  }
+}
+$("enable-alerts").addEventListener("click", async () => {
+  alertsEnabled = !alertsEnabled;
+  save("arete-email-alerts-enabled", alertsEnabled);
+  $("enable-alerts").textContent = alertsEnabled ? "Turn off email alerts" : "Enable email alerts";
+  if (alertsEnabled && "Notification" in window && Notification.permission === "default") {
+    await Notification.requestPermission();
+  }
+  renderAlertStatus();
+  if (alertsEnabled) checkEmailAlerts();
+});
+$("test-alert").addEventListener("click", () => {
+  showEmailAlert({ account: "verified email", from: "arete test", subject: "Email alerts are working" });
+});
+if (alertsEnabled) $("enable-alerts").textContent = "Turn off email alerts";
+renderAlertStatus();
+setInterval(checkEmailAlerts, 60000);
+checkEmailAlerts();

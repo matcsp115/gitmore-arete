@@ -113,3 +113,14 @@ verified (address + label only, never a password). Those verified emails are
 included in the Excel **Emails** sheet. Live mail sync for each account still
 needs that account's OAuth connection (Google Cloud for Gmail accounts,
 Microsoft Entra for Outlook accounts).
+
+## Email alerts
+
+Click **Enable email alerts** in the dashboard to be alerted anytime a new
+email arrives in a verified email account (Gmail / Outlook / Gmail 2 /
+Outlook 2). The dashboard checks `GET /api/inbox` every minute and shows a
+browser notification plus an in-dashboard alert for each new message.
+GitHub Pages alone cannot read an inbox: alerts need the Node backend running
+with the email account connected via OAuth and mail sync enabled. For alerts
+in arete chat even when the dashboard is closed, connect Gmail to arete and
+ask arete to watch for new mail.
