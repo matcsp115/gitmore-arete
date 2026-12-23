@@ -77,3 +77,7 @@ Cloudflare so Mattias can open it with his own login anywhere.
 - Next: bind D1 to Worker/Pages Functions, apply schema, move subscriber
   login/approval/confirmation data from browser storage to D1, add email
   service secret for automatic confirmation emails, protect admin.
+
+- Mattias decision (2026-12-23): no credit card at this stage until
+  everything can run. Skip R2; use Pages + Workers + D1 free tier and
+  GitHub for code. Revisit R2/Stripe only after the platform works.
