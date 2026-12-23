@@ -1,3 +1,15 @@
+const SUPABASE_URL = "https://grmwqjsqiezgxhwueibz.supabase.co";
+const SUPABASE_KEY = "sb_publishable_bVHUvLwshPjYw-Ru3ZD22w_kd-hDl1q";
+async function supabaseAuth(path, body) {
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/${path}`, {
+    method: "POST",
+    headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.msg || data.message || data.error_description || "Supabase auth failed");
+  return data;
+}
 const $ = (id) => document.getElementById(id);
 const store = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
 const save = (key, value) => localStorage.setItem(key, JSON.stringify(value));
@@ -71,28 +83,41 @@ function render() {
   document.querySelectorAll("[data-approve-post]").forEach((b) => b.onclick = () => { queue[+b.dataset.approvePost].approved = true; persist(); render(); });
 }
 
-$("signup").onclick = () => {
+$("signup").onclick = async () => {
   const name = $("name").value.trim(), email = $("email").value.trim().toLowerCase(), password = $("password").value;
   if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || password.length < 6) return alert("Enter name, valid email, and password of 6+ characters.");
-  if (users.some((u) => u.email === email)) return alert("This email already signed up. Log in instead.");
-  const user = { name, email, password, plan: $("plan").value, status: "pending", connections: {}, confirmations: {}, confirmTokens: {}, createdAt: new Date().toISOString() };
-  const confirmToken = Math.random().toString(36).slice(2) + Date.now().toString(36);
-  user.confirmTokens.email_verify = confirmToken;
-  users.push(user);
-  const link = `${location.origin}${location.pathname.replace(/trial\.html$/, "")}confirm.html?email=${encodeURIComponent(email)}&stage=email_verify&token=${confirmToken}`;
-  const log = store("arete-email-log", []);
-  log.unshift({ to: email, name, stage: "1 Email verify", subject: "arete: please confirm — 1 Email verify",
-    body: `Hello ${name},\n\nPlease confirm your email to proceed:\n${link}\n\nThank you,\narete`, link, at: new Date().toLocaleString("en-HK") });
-  save("arete-email-log", log);
-  session = email; persist(); render();
-  alert("Signed up. Confirmation email created (see Master dashboard email log). Status: pending admin approval.");
+  try {
+    await supabaseAuth("signup", { email, password, data: { name, plan: $("plan").value },
+      email_redirect_to: `${location.origin}${location.pathname}` });
+    localStorage.setItem("arete-pending-profile", JSON.stringify({ name, email, plan: $("plan").value }));
+    alert("Signed up with Supabase. Please check your email and click the confirmation link, then log in. Admin approval is the next stage.");
+  } catch (e) { alert(e.message); }
 };
-$("login").onclick = () => {
+$("login").onclick = async () => {
   const email = $("email").value.trim().toLowerCase(), password = $("password").value;
   if (email === "admin@arete.local" && password === "admin123") { session = email; persist(); render(); return; }
-  const user = users.find((u) => u.email === email && u.password === password);
-  if (!user) return alert("Login not found. Sign up first, or check email/password.");
-  session = email; persist(); render();
+  try {
+    const auth = await supabaseAuth("token?grant_type=password", { email, password });
+    const profile = store("arete-pending-profile", {});
+    const name = $("name").value.trim() || profile.name || email.split("@")[0];
+    const plan = profile.plan || $("plan").value;
+    await fetch(`${SUPABASE_URL}/rest/v1/subscribers`, {
+      method: "POST",
+      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${auth.access_token}`,
+        "Content-Type": "application/json", Prefer: "resolution=merge-duplicates" },
+      body: JSON.stringify({ auth_user_id: auth.user.id, name, email, plan, stage_email_verify: true })
+    });
+    let status = "pending";
+    const rowsRes = await fetch(`${SUPABASE_URL}/rest/v1/subscribers?select=status,name,plan&email=eq.${encodeURIComponent(email)}`,
+      { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${auth.access_token}` } });
+    const rows = await rowsRes.json().catch(() => []);
+    if (Array.isArray(rows) && rows[0]) status = rows[0].status;
+    let user = users.find((u) => u.email === email);
+    if (!user) { user = { name, email, password: "", plan, status, connections: {}, confirmations: { email_verify: true }, createdAt: new Date().toISOString() }; users.push(user); }
+    user.status = status; user.name = name; user.plan = plan;
+    session = email; persist(); render();
+    alert(status === "approved" ? "Logged in. Approved — connect email and social." : "Logged in. Email confirmed ✓ Waiting for admin approval.");
+  } catch (e) { alert(e.message + " If you just signed up, confirm your email first."); }
 };
 $("logout").onclick = () => { session = null; persist(); render(); };
 $("seed-demo").onclick = () => {
