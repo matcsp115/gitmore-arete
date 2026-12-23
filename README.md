@@ -92,3 +92,15 @@ uses a Discord bot added to the server, or a channel webhook URL stored only in
 Google Cloud note: only Gmail needs Google Cloud (a project with the Gmail API
 enabled and an OAuth web client). The dashboard design, Outlook, Meta, and
 Discord connections do not need Google Cloud.
+
+## Excel export and GitHub test entries
+
+- **Download Excel workbook** in the dashboard exports one Excel file with an
+  **Emails** sheet (Gmail + Outlook) and a **Social Media** sheet (Facebook,
+  Instagram, Discord). Demo/draft rows are used until accounts are connected
+  and synced; then the same export uses real rows. Per-sheet CSV buttons are
+  also available.
+- See [TESTING.md](TESTING.md) for how Mattias can make a test entry directly
+  on GitHub (issue or file edit) and have arete read it back, plus GitHub
+  email notification setup. Note: arete reads the repository through GitHub;
+  GitHub notification emails go to Mattias, not arete.

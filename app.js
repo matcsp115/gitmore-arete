@@ -176,3 +176,90 @@ if (params.get("error")) logActivity(`Connection problem: ${params.get("error")}
 renderActivity();
 renderQueue();
 loadConnections();
+
+// ---- Excel export: one workbook, Emails sheet + Social Media sheet ----
+// Demo rows are exported until Gmail/Outlook/social accounts are connected
+// and synced by the backend; then the same export uses the synced rows.
+function emailRows() {
+  return DEMO_INBOX.map((item) => ({
+    Account: item.from,
+    From: item.from,
+    Subject: item.title,
+    Date: new Date().toISOString().slice(0, 10),
+    Status: item.tag,
+    Snippet: "Demo row — connect Gmail/Outlook to export real mail."
+  }));
+}
+function socialRows() {
+  const rows = [];
+  for (const post of queue) {
+    for (const channel of post.channels) {
+      rows.push({
+        Platform: channel,
+        Account: "",
+        Post: post.text,
+        ScheduledTime: post.time,
+        Status: post.approved ? "approved" : "queued",
+        Link: ""
+      });
+    }
+  }
+  if (!rows.length) {
+    for (const platform of ["facebook", "instagram", "discord"]) {
+      rows.push({
+        Platform: platform,
+        Account: "",
+        Post: $("draft").value.trim(),
+        ScheduledTime: $("post-time").value,
+        Status: "draft",
+        Link: ""
+      });
+    }
+  }
+  return rows;
+}
+function xmlEscape(value) {
+  return String(value ?? "").replace(/[<>&"']/g, (c) => ({
+    "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;"
+  }[c]));
+}
+function sheetXml(name, rows) {
+  const headers = rows.length ? Object.keys(rows[0]) : ["No data"];
+  const headerRow = `<Row>${headers.map((h) => `<Cell><Data ss:Type="String">${xmlEscape(h)}</Data></Cell>`).join("")}</Row>`;
+  const bodyRows = rows.map((row) =>
+    `<Row>${headers.map((h) => `<Cell><Data ss:Type="String">${xmlEscape(row[h])}</Data></Cell>`).join("")}</Row>`
+  ).join("");
+  return `<Worksheet ss:Name="${xmlEscape(name)}"><Table>${headerRow}${bodyRows}</Table></Worksheet>`;
+}
+function download(filename, content, type) {
+  const url = URL.createObjectURL(new Blob([content], { type }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+function toCsv(rows) {
+  const headers = rows.length ? Object.keys(rows[0]) : [];
+  const cell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  return [headers.join(","), ...rows.map((row) => headers.map((h) => cell(row[h])).join(","))].join("\n");
+}
+$("export-excel").addEventListener("click", () => {
+  const workbook = `<?xml version="1.0" encoding="UTF-8"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+${sheetXml("Emails", emailRows())}
+${sheetXml("Social Media", socialRows())}
+</Workbook>`;
+  download("arete-emails-social.xls", workbook, "application/vnd.ms-excel");
+  $("export-status").textContent = "Excel workbook downloaded: Emails sheet + Social Media sheet.";
+  logActivity("Exported Excel workbook");
+});
+$("export-emails-csv").addEventListener("click", () => {
+  download("arete-emails.csv", toCsv(emailRows()), "text/csv");
+  $("export-status").textContent = "Emails CSV downloaded.";
+});
+$("export-social-csv").addEventListener("click", () => {
+  download("arete-social-media.csv", toCsv(socialRows()), "text/csv");
+  $("export-status").textContent = "Social Media CSV downloaded.";
+});
