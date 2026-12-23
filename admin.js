@@ -108,3 +108,61 @@ $("export").onclick = () => {
   a.download = "arete-master-subscribers.csv"; a.click(); URL.revokeObjectURL(a.href);
 };
 render();
+
+// --- Supabase live master dashboard ---
+const SB_URL = "https://grmwqjsqiezgxhwueibz.supabase.co";
+const SB_KEY = "sb_publishable_bVHUvLwshPjYw-Ru3ZD22w_kd-hDl1q";
+let sbToken = localStorage.getItem("arete-admin-token") || "";
+const ADDONS = ["AI Post Writer", "Extra Email Inboxes", "Excel Reports", "WhatsApp Alerts", "Referral Partner"];
+async function sbFetch(path, options = {}) {
+  const res = await fetch(`${SB_URL}${path}`, { ...options, headers: {
+    apikey: SB_KEY, Authorization: `Bearer ${sbToken}`, "Content-Type": "application/json", ...(options.headers || {}) } });
+  const data = await res.json().catch(() => []);
+  if (!res.ok) throw new Error(data.message || data.msg || "Supabase request failed");
+  return data;
+}
+async function loadSupabaseSubscribers() {
+  if (!sbToken) return;
+  const rows = await sbFetch("/rest/v1/subscribers?select=*&order=created_at.asc");
+  users = rows.map((r) => ({ name: r.name, email: r.email, plan: r.plan, status: r.status,
+    connections: r.connections || {}, addons: r.addons || {}, referral_code: r.referral_code || "",
+    confirmations: { email_verify: r.stage_email_verify, admin_approval: r.stage_admin_approval },
+    firstPostApproved: r.stage_first_post, createdAt: r.created_at, _id: r.id }));
+  save("arete-trial-users", users);
+  $("admin-status").textContent = `Live Supabase: ${users.length} subscribers loaded.`;
+  render();
+  document.querySelectorAll("#users .provider").forEach((card, idx) => {
+    const u = users[idx]; if (!u) return;
+    const div = document.createElement("div");
+    const link = `${location.origin}/trial?ref=${encodeURIComponent(u.referral_code || "")}`;
+    div.innerHTML = `<p class="muted small">Referral link: <a href="${link}">${link}</a></p>
+      <div class="row">${ADDONS.map((a) => `<button type="button" class="${u.addons?.[a] ? "" : "ghost"}" data-addon="${esc(a)}">${u.addons?.[a] ? "✓ " : "Promote "}${esc(a)}</button>`).join("")}</div>`;
+    card.appendChild(div);
+    div.querySelectorAll("[data-addon]").forEach((b) => b.onclick = async () => {
+      u.addons = u.addons || {}; u.addons[b.dataset.addon] = !u.addons[b.dataset.addon];
+      await sbFetch(`/rest/v1/subscribers?id=eq.${u._id}`, { method: "PATCH", body: JSON.stringify({ addons: u.addons }) });
+      loadSupabaseSubscribers();
+    });
+  });
+  // Override approve/reject/pause to write to Supabase
+  const bind = (attr, status, extra = {}) => document.querySelectorAll(`[data-${attr}]`).forEach((b) => b.onclick = async () => {
+    const u = users[+b.dataset[attr]];
+    await sbFetch(`/rest/v1/subscribers?id=eq.${u._id}`, { method: "PATCH",
+      body: JSON.stringify({ status, ...extra }) });
+    loadSupabaseSubscribers();
+  });
+  bind("approve", "approved", { stage_admin_approval: true });
+  bind("reject", "rejected"); bind("pause", "paused");
+}
+$("admin-login").onclick = async () => {
+  try {
+    const res = await fetch(`${SB_URL}/auth/v1/token?grant_type=password`, { method: "POST",
+      headers: { apikey: SB_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ email: $("admin-email").value.trim(), password: $("admin-password").value }) });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.msg || data.message || "Login failed");
+    sbToken = data.access_token; localStorage.setItem("arete-admin-token", sbToken);
+    await loadSupabaseSubscribers();
+  } catch (e) { $("admin-status").textContent = e.message; }
+};
+if (sbToken) loadSupabaseSubscribers().catch(() => {});
