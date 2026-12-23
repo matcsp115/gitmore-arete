@@ -1,0 +1,28 @@
+# arete dashboard on Cloudflare — template only, no secrets in GitHub.
+name = "arete-dashboard"
+main = "cloudflare/worker.js"
+compatibility_date = "2026-12-23"
+
+[vars]
+# Comma-separated emails allowed through Cloudflare Access.
+ALLOWED_EMAILS = "gitmore2@gmail.com,giteasy@outlook.com"
+
+[triggers]
+crons = ["*/15 * * * *"]
+
+# Create these in Cloudflare, then uncomment and fill in the IDs:
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "arete-dashboard"
+# database_id = "<d1-database-id>"
+#
+# [[r2_buckets]]
+# binding = "FILES"
+# bucket_name = "arete-files"
+#
+# [[kv_namespaces]]
+# binding = "CACHE"
+# id = "<kv-namespace-id>"
+#
+# Secrets (never commit): GOOGLE_CLIENT_SECRET, MICROSOFT_CLIENT_SECRET, etc.
+# Set with: wrangler secret put GOOGLE_CLIENT_SECRET
