@@ -1,0 +1,33 @@
+# Free cloud storage options — no credit card stage
+
+Mattias decision: no credit card until everything can run. Cloudflare R2 is
+skipped for now because activation requires a payment method.
+
+## Candidates to test
+
+| Service | Free space | Best for arete | Catch |
+|---|---|---|---|
+| Cloudflare D1 (already created) | 5 GB database | Subscribers, approval, stages | API permissions/browser setup |
+| Supabase | 500 MB Postgres + 1 GB files, 50k auth users | Login, email confirmation, storage in one | Free project pauses after 7 idle days |
+| Neon | 1 GB Postgres/project, 5 GB object storage | Database + files, many projects | Compute sleeps when idle |
+| Turso | 5 GB SQLite, 100 databases | Simple subscriber database | Database only, no file storage/auth |
+| Appwrite Cloud | 2 GB storage, 75k users | Auth + database + files | Pauses after 1 idle week |
+| Backblaze B2 | 10 GB object storage | Excel, attachments, media files | File storage only |
+| Tigris | 5 GB object storage | S3-style files, zero egress | Small monthly operation limits |
+| Cloudinary | 25 credits/month (~25 GB storage/bandwidth mix) | Post images/video | Credits shared across usage |
+
+## Recommended test order
+
+1. Supabase first: built-in auth + email confirmation + file storage solves
+   subscriber login and confirmation email without a card.
+2. Keep Cloudflare Pages front end + D1 as the main platform record.
+3. Backblaze B2 or Tigris later for Excel/attachment files if needed.
+4. Cloudinary only when subscribers upload post images/video.
+
+## Test checklist for each
+
+- Sign up with gitmore2@gmail.com, confirm no card requested.
+- Create project/bucket, upload a test Excel and image, download them back.
+- Create a test subscriber, send confirmation email, confirm stage.
+- Check limits, pause/idle behaviour, and export/delete data.
+- Record result here before choosing for production.
