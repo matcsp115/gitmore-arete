@@ -131,3 +131,12 @@ dashboard; arete automates the repetitive work.
 - Cloudflare Pages/Workers/D1/R2 scales from tens to thousands of users
   without servers for Mattias to manage.
 - Start invite-only beta (10–50 users), fix onboarding, then open sign-up.
+
+## Simple trial now live in GitHub
+
+`trial.html` + `trial.js` on GitHub Pages: subscriber sign-up, pending
+approval, admin approve/reject/pause, approved-user email/social connection
+journey, test email handling, post queue with approval, and subscriber CSV
+export. Trial data stays in the browser (localStorage) for fast testing;
+Cloudflare login + D1 replaces it for real subscribers. Trial admin:
+admin@arete.local / admin123 — change before real launch.
