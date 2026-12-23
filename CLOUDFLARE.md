@@ -40,3 +40,26 @@ Cloudflare so Mattias can open it with his own login anywhere.
 - Real email, tokens and secrets never go in the public GitHub repo.
 - Nothing posts to social media without Mattias's approval.
 - Alerts only for new mail in verified/connected accounts.
+
+## Deploy from GitHub to Cloudflare (simple path)
+
+1. Mattias connects Cloudflare to arete and approves creating resources.
+2. Cloudflare Pages/Workers Builds connects to GitHub repo
+   `matcsp115/gitmore-arete`, branch `main`.
+3. Every commit arete pushes to GitHub auto-deploys to Cloudflare.
+   Pull requests get preview links for testing before launch.
+4. Front end: dashboard/trial/admin pages. API: Cloudflare Worker
+   (`cloudflare/worker.js`). Database: D1 (`cloudflare/schema.sql`).
+   Files/Excel/media: R2. Secrets: Cloudflare secrets, never GitHub.
+5. Cloudflare Access or platform login protects admin/master dashboard.
+6. Email confirmation sending: add an email service API key as a
+   Cloudflare secret; Worker sends stage emails automatically.
+
+### Free limits (enough for beta)
+
+- Pages static hosting: free, unlimited static requests, 500 builds/month.
+- Workers API: 100,000 requests/day free.
+- D1 database: 5 GB total, 5M rows read/day, 100K rows written/day free.
+- R2 files: 10 GB/month free, free egress.
+- Upgrade trigger: sustained thousands of active subscribers or heavy
+  email sync; Workers Paid starts around US$5/month.
