@@ -2,9 +2,9 @@
 
 Dashboard apps for arete.
 
-**arete connections** is a dashboard to manage email accounts and social media
-connections in one place: Gmail, Outlook, Instagram, Facebook, Threads, X, and
-LinkedIn.
+**arete daily dashboard** manages email and social media in one place:
+Gmail, Outlook, Facebook, Instagram, and Discord — and prepares a post each day.
+(The backend also keeps Threads, X, and LinkedIn provider configs for later.)
 
 ## What v1 does
 
@@ -12,8 +12,10 @@ LinkedIn.
 - Connection summary: connected, email, social, ready-to-connect counts
 - Official OAuth sign-in per provider (the dashboard never asks for a password)
 - Backend OAuth authorization-code flow, with PKCE where the provider supports it
-- Unified inbox area (demo items until provider sync is added)
-- Draft composer saved in the browser
+- Unified inbox area (demo items until Gmail/Outlook sync is added)
+- Daily post composer: write once, choose Facebook / Instagram / Discord,
+  set a daily time, add to a queue, and approve before anything posts
+- “Ask arete to improve” draft suggestions
 - Activity log saved in the browser
 - No frontend dependencies; backend uses only Node.js built-ins
 
@@ -46,6 +48,7 @@ dashboard and approve access on the provider's own sign-in page.
 | Threads | Meta for Developers | `http://localhost:3000/auth/threads/callback` | `THREADS_APP_ID`, `THREADS_APP_SECRET` |
 | X | X Developer Portal | `http://localhost:3000/auth/x/callback` | `X_CLIENT_ID`, `X_CLIENT_SECRET` |
 | LinkedIn | LinkedIn Developers | `http://localhost:3000/auth/linkedin/callback` | `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` |
+| Discord | Discord Developer Portal | `http://localhost:3000/auth/discord/callback` | `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_WEBHOOK_URL` |
 
 For production, set `BASE_URL` to your public HTTPS URL and register the
 matching production callback URLs with each provider. Several providers require
@@ -74,3 +77,18 @@ app review before scopes such as publishing or mail sending work for other users
 2. Sync Gmail/Outlook messages into the unified inbox.
 3. Add social post scheduling and per-account analytics.
 4. Move tokens to encrypted database storage with refresh handling.
+
+## Daily post workflow
+
+1. arete drafts today’s post (text, image idea, hashtags).
+2. Mattias edits and approves it in the queue. Nothing posts without approval.
+3. After Facebook/Instagram/Discord are connected, approved posts publish or
+   schedule at the daily time set in the dashboard.
+
+Discord note: OAuth identifies the user and their servers. Posting to a channel
+uses a Discord bot added to the server, or a channel webhook URL stored only in
+`.env` as `DISCORD_WEBHOOK_URL`.
+
+Google Cloud note: only Gmail needs Google Cloud (a project with the Gmail API
+enabled and an OAuth web client). The dashboard design, Outlook, Meta, and
+Discord connections do not need Google Cloud.

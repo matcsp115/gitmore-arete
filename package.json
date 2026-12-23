@@ -1,1 +1,13 @@
-{"description":"Dashboard apps for arete — email accounts and social media connections","engines":{"node":">=18"},"name":"gitmore-arete","private":true,"scripts":{"check":"node --check server.js && node --check app.js","start":"node server.js"},"version":"0.2.0"}
+{
+  "description": "arete daily dashboard \u2014 Gmail, Outlook, Facebook, Instagram and Discord, with a daily post queue",
+  "engines": {
+    "node": ">=18"
+  },
+  "name": "gitmore-arete",
+  "private": true,
+  "scripts": {
+    "check": "node --check server.js && node --check app.js",
+    "start": "node server.js"
+  },
+  "version": "0.3.0"
+}

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>arete — email & social dashboard</title>
-  <meta name="description" content="Manage email accounts and social media connections from one dashboard.">
+  <title>arete — daily dashboard</title>
+  <meta name="description" content="Manage Gmail, Outlook, Facebook, Instagram and Discord, and prepare a post each day.">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -13,79 +13,75 @@
       <div class="mark" aria-hidden="true">AP</div>
       <div>
         <p class="eyebrow">gitmore-arete</p>
-        <h1>arete connections</h1>
-        <p class="sub">Email accounts and social media, in one calm dashboard.</p>
+        <h1>arete daily dashboard</h1>
+        <p class="sub">Email + social, and today’s post prepared in one place.</p>
       </div>
       <div class="clock">
         <strong id="time">--:--</strong>
         <span id="date">Loading…</span>
-        <span>Hong Kong</span>
+        <span>Hong Kong · daily post <span id="post-time-label">09:00</span></span>
       </div>
     </header>
 
-    <section class="stats" aria-label="Connection summary">
-      <article><strong id="stat-connected">0</strong><span>connected</span></article>
-      <article><strong id="stat-email">0</strong><span>email accounts</span></article>
-      <article><strong id="stat-social">0</strong><span>social accounts</span></article>
-      <article><strong id="stat-ready">0</strong><span>ready to connect</span></article>
+    <section class="stats" aria-label="Summary">
+      <article><strong id="stat-accounts">5</strong><span>accounts to connect</span></article>
+      <article><strong id="stat-email">2</strong><span>email inboxes</span></article>
+      <article><strong id="stat-social">3</strong><span>social channels</span></article>
+      <article><strong id="stat-queue">0</strong><span>posts in queue</span></article>
     </section>
 
-    <section class="toolbar card">
-      <div>
+    <section class="layout">
+      <article class="card">
         <p class="label">Connections</p>
-        <h2>Connect an account</h2>
-        <p class="muted">Connect uses each provider’s official sign-in page. This dashboard never asks for your password.</p>
-      </div>
-      <div class="filters" role="group" aria-label="Filter connections">
-        <button type="button" data-filter="all" class="active">All</button>
-        <button type="button" data-filter="email">Email</button>
-        <button type="button" data-filter="social">Social</button>
-        <button type="button" data-filter="connected">Connected</button>
-      </div>
-      <input id="search" type="search" placeholder="Search Gmail, Instagram, X…" aria-label="Search providers">
+        <h2>Your accounts</h2>
+        <p class="muted">Connect uses each provider’s official sign-in. This dashboard never asks for your password. Gmail needs a Google Cloud OAuth app; Discord posting uses a bot or channel webhook.</p>
+        <section id="providers" class="providers" aria-live="polite"></section>
+      </article>
+
+      <article class="card">
+        <p class="label">Prepare today’s post</p>
+        <h2>Write once, adapt per channel</h2>
+        <div class="row" id="channels" role="group" aria-label="Post channels">
+          <button type="button" data-channel="facebook" class="channel active">Facebook</button>
+          <button type="button" data-channel="instagram" class="channel active">Instagram</button>
+          <button type="button" data-channel="discord" class="channel active">Discord</button>
+        </div>
+        <label class="field">Post text
+          <textarea id="draft" rows="6">Good morning from arete. One small olive today: choose one clear priority, do it well, then grow a leaf.</textarea>
+        </label>
+        <div class="row">
+          <label class="inline">Daily time <input id="post-time" type="time" value="09:00"></label>
+          <span id="count" class="muted small"></span>
+        </div>
+        <div class="row">
+          <button id="queue-post" type="button">Add to queue</button>
+          <button id="improve" type="button" class="ghost">Ask arete to improve</button>
+          <span id="draft-status" class="muted small"></span>
+        </div>
+        <h3>Post queue</h3>
+        <ul id="queue" class="list"></ul>
+        <p class="muted small">Nothing posts without your approval. Publishing turns on after each channel is connected.</p>
+      </article>
     </section>
 
-    <section id="providers" class="providers" aria-live="polite"></section>
-
-    <section class="grid">
+    <section class="layout">
       <article class="card">
         <p class="label">Unified inbox</p>
         <h2>Needs attention</h2>
-        <ul id="inbox" class="inbox"></ul>
-        <p class="muted small">Demo items until an email/social API is connected and synced.</p>
+        <ul id="inbox" class="list"></ul>
+        <p class="muted small">Demo items until Gmail/Outlook are connected and synced.</p>
       </article>
 
       <article class="card">
-        <p class="label">Compose</p>
-        <h2>Draft once</h2>
-        <label>Send as
-          <select id="draft-channel">
-            <option>Email draft</option>
-            <option>Social post draft</option>
-          </select>
-        </label>
-        <textarea id="draft" rows="6" placeholder="Write a draft… it saves in this browser."></textarea>
-        <div class="row">
-          <button id="save-draft" type="button">Save draft</button>
-          <span id="draft-status" class="muted small"></span>
-        </div>
-      </article>
-
-      <article class="card">
-        <p class="label">Setup checklist</p>
-        <h2>Make connections live</h2>
-        <ol class="checklist">
-          <li>Create a developer app with the provider.</li>
-          <li>Add the callback URL shown in the README.</li>
-          <li>Put client ID/secret in <code>.env</code> — never in browser code.</li>
-          <li>Run <code>npm start</code>, then click Connect.</li>
-        </ol>
-      </article>
-
-      <article class="card">
-        <p class="label">Activity</p>
-        <h2>Recent</h2>
-        <ul id="activity" class="activity"></ul>
+        <p class="label">arete helper</p>
+        <h2>Daily routine</h2>
+        <ul class="list">
+          <li><strong>1. Check inbox</strong><span>Summarise Gmail + Outlook that matters.</span></li>
+          <li><strong>2. Prepare post</strong><span>Draft, image idea, hashtags for FB / IG / Discord.</span></li>
+          <li><strong>3. You approve</strong><span>Approve, edit, or skip. Then arete publishes/schedules.</span></li>
+        </ul>
+        <h3>Activity</h3>
+        <ul id="activity" class="list"></ul>
       </article>
     </section>
 

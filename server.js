@@ -93,6 +93,17 @@ const PROVIDERS = {
     authUrl: "https://www.linkedin.com/oauth/v2/authorization",
     tokenUrl: "https://www.linkedin.com/oauth/v2/accessToken",
     scopes: ["openid", "profile", "email", "w_member_social"]
+  },
+  discord: {
+    // OAuth identifies the user and their servers. Posting to a channel is
+    // done with a Discord bot added to the server, or a channel webhook URL
+    // kept in .env (DISCORD_WEBHOOK_URL) — never in browser code.
+    name: "Discord",
+    clientId: process.env.DISCORD_CLIENT_ID,
+    clientSecret: process.env.DISCORD_CLIENT_SECRET,
+    authUrl: "https://discord.com/oauth2/authorize",
+    tokenUrl: "https://discord.com/api/oauth2/token",
+    scopes: ["identify", "guilds"]
   }
 };
 
