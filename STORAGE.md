@@ -39,3 +39,16 @@ Cloudflare for this stage. Pivot: Supabase as main backend (auth, email
 confirmation, Postgres database, file storage), Cloudflare Pages as front
 end host connected to GitHub. Keep D1 as backup/record only unless needed.
 No credit card until everything runs.
+
+## Supabase project created (2026-12-23)
+
+- Organisation: arete (Free plan, no credit card)
+- Project: arete-dashboard, ref grmwqjsqiezgxhwueibz
+- URL: https://grmwqjsqiezgxhwueibz.supabase.co
+- Region: Southeast Asia (Singapore) ap-southeast-1
+- Auth: email provider enabled, sign-up allowed, confirm email on
+- Storage: private bucket arete-files created
+- Schema: supabase/schema.sql ready to apply in SQL Editor
+- Next: apply schema, get anon/publishable key, connect trial/admin
+  front end to Supabase Auth + subscribers table, test stoneverse sign-up
+  confirmation email end to end.
