@@ -11,10 +11,10 @@ ALLOWED_EMAILS = "gitmore2@gmail.com,giteasy@outlook.com"
 crons = ["*/15 * * * *"]
 
 # Create these in Cloudflare, then uncomment and fill in the IDs:
-# [[d1_databases]]
-# binding = "DB"
-# database_name = "arete-dashboard"
-# database_id = "<d1-database-id>"
+[[d1_databases]]
+binding = "DB"
+database_name = "arete-dashboard"
+database_id = "10dea7cf-15b7-4b89-84f4-e4797c5b1377"
 #
 # [[r2_buckets]]
 # binding = "FILES"
