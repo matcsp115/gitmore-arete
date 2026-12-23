@@ -104,9 +104,9 @@ $("login").onclick = async () => {
     await fetch(`${SUPABASE_URL}/rest/v1/subscribers`, {
       method: "POST",
       headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${auth.access_token}`,
-        "Content-Type": "application/json", Prefer: "resolution=merge-duplicates" },
+        "Content-Type": "application/json", Prefer: "resolution=ignore-duplicates,return=representation" },
       body: JSON.stringify({ auth_user_id: auth.user.id, name, email, plan, stage_email_verify: true })
-    });
+    }).then(async (r) => { if (!r.ok) console.warn("subscriber insert", await r.text()); });
     let status = "pending";
     const rowsRes = await fetch(`${SUPABASE_URL}/rest/v1/subscribers?select=status,name,plan&email=eq.${encodeURIComponent(email)}`,
       { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${auth.access_token}` } });
