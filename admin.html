@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>arete — master dashboard</title>
+  <link rel="stylesheet" href="styles.css?v=master1">
+</head>
+<body>
+<main class="shell">
+  <header class="hero">
+    <div>
+      <p class="label">arete platform · master dashboard</p>
+      <h1>Subscriber approval & stages</h1>
+      <p class="muted">All subscribers, pending/approved status, email confirmations, and journey stage in one place.</p>
+    </div>
+    <div class="ap">AP</div>
+  </header>
+
+  <section class="stats" id="stats"></section>
+
+  <section class="card">
+    <div class="row">
+      <input id="search" type="search" placeholder="Search name or email">
+      <select id="filter">
+        <option value="all">All status</option>
+        <option value="pending">Pending approval</option>
+        <option value="approved">Approved</option>
+        <option value="paused">Paused</option>
+        <option value="rejected">Rejected</option>
+      </select>
+      <button id="approve-all" type="button">Approve all pending</button>
+      <button id="export" type="button" class="ghost">Export subscribers CSV</button>
+      <a class="button ghost" href="trial.html">Subscriber trial</a>
+    </div>
+    <p class="muted small">Trial mode: data is in this browser. Real multi-device subscribers + automatic email sending move to Cloudflare D1 + email service next.</p>
+    <div id="users"></div>
+  </section>
+
+  <section class="layout">
+    <article class="card">
+      <p class="label">Email confirmations</p>
+      <h2>Sent / ready to send</h2>
+      <p class="muted small">Each stage creates a confirmation email with a secure link. In trial, use “Open email draft” or copy the link; in live mode arete sends it automatically.</p>
+      <ul id="email-log" class="list"></ul>
+    </article>
+    <article class="card">
+      <p class="label">Stages</p>
+      <h2>Subscriber journey</h2>
+      <ul class="list">
+        <li><strong>1. Email verify</strong><span>Subscriber confirms email address.</span></li>
+        <li><strong>2. Admin approval</strong><span>Mattias approves, subscriber confirms to proceed.</span></li>
+        <li><strong>3. Connect email</strong><span>Gmail/Outlook connected, confirmation sent.</span></li>
+        <li><strong>4. Connect social</strong><span>Facebook/Instagram/Discord connected.</span></li>
+        <li><strong>5. First post approved</strong><span>Ready for daily posting.</span></li>
+      </ul>
+    </article>
+  </section>
+  <footer>arete master dashboard · <a href="./">Owner dashboard</a> · <a href="https://github.com/matcsp115/gitmore-arete">GitHub code</a></footer>
+</main>
+<script src="admin.js?v=master1"></script>
+</body>
+</html>

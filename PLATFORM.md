@@ -140,3 +140,14 @@ journey, test email handling, post queue with approval, and subscriber CSV
 export. Trial data stays in the browser (localStorage) for fast testing;
 Cloudflare login + D1 replaces it for real subscribers. Trial admin:
 admin@arete.local / admin123 — change before real launch.
+
+## Master dashboard + email confirmation stages
+
+`admin.html` shows all subscribers with pending/approved/paused/rejected
+status, search/filter, bulk approve, stage progress (1 email verify,
+2 admin approval, 3 connect email, 4 connect social, 5 first post),
+subscriber CSV export, and an email-confirmation log. Each stage sends the
+subscriber a confirmation email with a `confirm.html` link; the subscriber
+confirms to proceed to the next stage. Trial sends via email draft/log in
+the same browser; live mode sends automatically from Cloudflare + email
+service, with tokens stored in D1.

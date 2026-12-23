@@ -75,9 +75,17 @@ $("signup").onclick = () => {
   const name = $("name").value.trim(), email = $("email").value.trim().toLowerCase(), password = $("password").value;
   if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || password.length < 6) return alert("Enter name, valid email, and password of 6+ characters.");
   if (users.some((u) => u.email === email)) return alert("This email already signed up. Log in instead.");
-  users.push({ name, email, password, plan: $("plan").value, status: "pending", connections: {}, createdAt: new Date().toISOString() });
+  const user = { name, email, password, plan: $("plan").value, status: "pending", connections: {}, confirmations: {}, confirmTokens: {}, createdAt: new Date().toISOString() };
+  const confirmToken = Math.random().toString(36).slice(2) + Date.now().toString(36);
+  user.confirmTokens.email_verify = confirmToken;
+  users.push(user);
+  const link = `${location.origin}${location.pathname.replace(/trial\.html$/, "")}confirm.html?email=${encodeURIComponent(email)}&stage=email_verify&token=${confirmToken}`;
+  const log = store("arete-email-log", []);
+  log.unshift({ to: email, name, stage: "1 Email verify", subject: "arete: please confirm — 1 Email verify",
+    body: `Hello ${name},\n\nPlease confirm your email to proceed:\n${link}\n\nThank you,\narete`, link, at: new Date().toLocaleString("en-HK") });
+  save("arete-email-log", log);
   session = email; persist(); render();
-  alert("Signed up. Status: pending admin approval.");
+  alert("Signed up. Confirmation email created (see Master dashboard email log). Status: pending admin approval.");
 };
 $("login").onclick = () => {
   const email = $("email").value.trim().toLowerCase(), password = $("password").value;
