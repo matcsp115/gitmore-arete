@@ -63,3 +63,17 @@ Cloudflare so Mattias can open it with his own login anywhere.
 - R2 files: 10 GB/month free, free egress.
 - Upgrade trigger: sustained thousands of active subscribers or heavy
   email sync; Workers Paid starts around US$5/month.
+
+## Live deployment (2026-12-23)
+
+- Cloudflare Pages project `arete-dashboard`, connected to GitHub
+  `matcsp115/gitmore-arete` branch `main`, auto-deploys on commit.
+- Live URL: https://arete-dashboard-5su.pages.dev
+  (trial at /trial, master dashboard at /admin)
+- D1 database `arete-dashboard` created:
+  ID 10dea7cf-15b7-4b89-84f4-e4797c5b1377
+- R2 bucket not created yet: activating R2 requires Mattias to add a
+  payment method (free tier $0/month, charges only beyond free limits).
+- Next: bind D1 to Worker/Pages Functions, apply schema, move subscriber
+  login/approval/confirmation data from browser storage to D1, add email
+  service secret for automatic confirmation emails, protect admin.
