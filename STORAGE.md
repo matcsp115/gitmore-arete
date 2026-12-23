@@ -52,3 +52,9 @@ No credit card until everything runs.
 - Next: apply schema, get anon/publishable key, connect trial/admin
   front end to Supabase Auth + subscribers table, test stoneverse sign-up
   confirmation email end to end.
+
+## Brevo SMTP live (2026-12-24)
+- Brevo Free account gitmore2@gmail.com, sender verified, 300 emails/day, no card.
+- Supabase custom SMTP enabled via Brevo (smtp-relay.brevo.com:587, sender arete <gitmore2@gmail.com>), email rate limit 100/hour.
+- SMTP key stored only in Supabase/Brevo, never in GitHub.
+- Dashboards: Master navy Modern SaaS compact; Subscriber clean white/green, own data only.
