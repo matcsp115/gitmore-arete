@@ -31,3 +31,11 @@ skipped for now because activation requires a payment method.
 - Create a test subscriber, send confirmation email, confirm stage.
 - Check limits, pause/idle behaviour, and export/delete data.
 - Record result here before choosing for production.
+
+## Decision update (2026-12-23)
+
+Mattias has tried Supabase before and finds it good enough, better than
+Cloudflare for this stage. Pivot: Supabase as main backend (auth, email
+confirmation, Postgres database, file storage), Cloudflare Pages as front
+end host connected to GitHub. Keep D1 as backup/record only unless needed.
+No credit card until everything runs.
