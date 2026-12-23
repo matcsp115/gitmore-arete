@@ -133,3 +133,15 @@ connected Gmail/Outlook accounts into one list sorted newest first, with a
 label showing which account each email belongs to. Filter buttons show All
 accounts or one account only. Excel export includes every account in the
 Emails sheet with account, time, sender, subject and status.
+
+## Real Gmail + Outlook sync
+
+`GET /api/inbox` now syncs real mail from every connected Gmail 1–4 and
+Outlook 1–2 account (Gmail API + Microsoft Graph), combines it newest first,
+labels each row with its account, and refreshes expired tokens server-side.
+To turn it on: run this backend on an HTTPS host, create a Google Cloud OAuth
+client (Gmail API enabled) and a Microsoft Entra app registration, put the
+client IDs/secrets in server-side `.env`, register each
+`/auth/<provider>/callback` URL, then click Connect in the dashboard and sign
+in on Google/Microsoft. Alternatively, connect Gmail/Outlook to arete in Muse
+for chat alerts and mail help without hosting the dashboard backend.

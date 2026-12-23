@@ -204,6 +204,116 @@ async function exchangeCode(providerId, provider, code, codeVerifier) {
   return data;
 }
 
+function accountFromIdToken(token) {
+  try {
+    if (!token.id_token) return null;
+    const payload = JSON.parse(Buffer.from(token.id_token.split(".")[1], "base64url").toString("utf8"));
+    return payload.email || payload.preferred_username || payload.upn || null;
+  } catch { return null; }
+}
+async function refreshToken(providerId, provider, token) {
+  if (!token.refresh_token) return token;
+  const body = new URLSearchParams({
+    grant_type: "refresh_token",
+    refresh_token: token.refresh_token,
+    client_id: provider.clientId,
+    client_secret: provider.clientSecret
+  });
+  const response = await fetch(provider.tokenUrl, {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded", accept: "application/json" },
+    body
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || !data.access_token) throw new Error(data.error_description || "token refresh failed");
+  const updated = { ...token, ...data, refresh_token: data.refresh_token || token.refresh_token };
+  tokens.set(providerId, updated);
+  return updated;
+}
+async function validToken(providerId, provider) {
+  let token = tokens.get(providerId);
+  if (!token) return null;
+  const expiresAt = token.connectedAt && token.expires_in
+    ? Date.parse(token.connectedAt) + Number(token.expires_in) * 1000 : 0;
+  if (expiresAt && Date.now() > expiresAt - 60000) token = await refreshToken(providerId, provider, token);
+  return token;
+}
+function headerValue(headers, name) {
+  return headers?.find((h) => h.name.toLowerCase() === name.toLowerCase())?.value || "";
+}
+async function fetchGmail(providerId, provider, token) {
+  const headers = { authorization: `Bearer ${token.access_token}`, accept: "application/json" };
+  const listResponse = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=20&q=in:inbox", { headers });
+  const list = await listResponse.json().catch(() => ({}));
+  if (!listResponse.ok) throw new Error(list.error?.message || `Gmail sync failed (${listResponse.status})`);
+  const account = token.account || provider.name;
+  const emails = [];
+  for (const message of list.messages || []) {
+    const response = await fetch(
+      `https://gmail.googleapis.com/gmail/v1/users/me/messages/${message.id}?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Date`,
+      { headers }
+    );
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) continue;
+    const date = new Date(Number(data.internalDate) || headerValue(data.payload?.headers, "Date") || Date.now());
+    emails.push({
+      id: `${providerId}:${data.id}`,
+      account,
+      provider: providerId,
+      from: headerValue(data.payload?.headers, "From"),
+      subject: headerValue(data.payload?.headers, "Subject") || "(no subject)",
+      date: date.toISOString(),
+      time: date.toLocaleTimeString("en-HK", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Hong_Kong" }),
+      snippet: data.snippet || "",
+      unread: (data.labelIds || []).includes("UNREAD")
+    });
+  }
+  return emails;
+}
+async function fetchOutlook(providerId, provider, token) {
+  const response = await fetch(
+    "https://graph.microsoft.com/v1.0/me/mailFolders/inbox/messages?$top=20&$orderby=receivedDateTime desc&$select=id,subject,from,receivedDateTime,bodyPreview,isRead",
+    { headers: { authorization: `Bearer ${token.access_token}`, accept: "application/json" } }
+  );
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error?.message || `Outlook sync failed (${response.status})`);
+  const account = token.account || provider.name;
+  return (data.value || []).map((message) => {
+    const date = new Date(message.receivedDateTime);
+    return {
+      id: `${providerId}:${message.id}`,
+      account,
+      provider: providerId,
+      from: message.from?.emailAddress?.name || message.from?.emailAddress?.address || "",
+      subject: message.subject || "(no subject)",
+      date: date.toISOString(),
+      time: date.toLocaleTimeString("en-HK", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Hong_Kong" }),
+      snippet: message.bodyPreview || "",
+      unread: !message.isRead
+    };
+  });
+}
+async function fetchInbox() {
+  const emailProviders = ["gmail", "outlook", "gmail2", "outlook2", "gmail3", "gmail4"];
+  const connectedAccounts = emailProviders.filter((id) => tokens.has(id));
+  const emails = [];
+  const errors = {};
+  for (const providerId of connectedAccounts) {
+    const provider = PROVIDERS[providerId];
+    try {
+      const token = await validToken(providerId, provider);
+      const rows = providerId.startsWith("gmail")
+        ? await fetchGmail(providerId, provider, token)
+        : await fetchOutlook(providerId, provider, token);
+      emails.push(...rows);
+    } catch (error) {
+      errors[providerId] = error.message;
+    }
+  }
+  emails.sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
+  return { emails, connectedAccounts, errors, checkedAt: new Date().toISOString() };
+}
+
 const MIME = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".md": "text/markdown" };
 function serveStatic(req, res, pathname) {
   const file = pathname === "/" ? "index.html" : pathname.slice(1);
@@ -219,13 +329,7 @@ const server = http.createServer(async (req, res) => {
   const parts = url.pathname.split("/").filter(Boolean);
 
   try {
-    if (url.pathname === "/api/inbox") {
-      const emailProviders = ["gmail", "outlook", "gmail2", "outlook2", "gmail3", "gmail4"];
-      const connectedAccounts = emailProviders.filter((id) => tokens.has(id));
-      // Mail sync adapters fill this list after OAuth connection.
-      // Shape: { id, account, from, subject, date, snippet }
-      return sendJson(res, 200, { emails: [], connectedAccounts, checkedAt: new Date().toISOString() });
-    }
+    if (url.pathname === "/api/inbox") return sendJson(res, 200, await fetchInbox());
     if (url.pathname === "/api/connections") {
       const connections = Object.fromEntries(Object.entries(PROVIDERS).map(([id, provider]) => [id, {
         configured: isConfigured(provider),
@@ -277,7 +381,7 @@ const server = http.createServer(async (req, res) => {
         return redirect(res, `/?error=${encodeURIComponent("invalid or expired OAuth state")}`);
       }
       const token = await exchangeCode(providerId, provider, code, pending.codeVerifier);
-      tokens.set(providerId, { ...token, connectedAt: new Date().toISOString() });
+      tokens.set(providerId, { ...token, account: accountFromIdToken(token), connectedAt: new Date().toISOString() });
       return redirect(res, `/?connected=${providerId}`);
     }
 
