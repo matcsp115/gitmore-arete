@@ -83,6 +83,26 @@ const PROVIDERS = {
     scopes: ["openid", "profile", "offline_access", "User.Read", "Mail.Read", "Mail.Send"],
     pkce: true
   },
+  gmail3: {
+    name: "Gmail 3",
+    clientId: process.env.GOOGLE3_CLIENT_ID,
+    clientSecret: process.env.GOOGLE3_CLIENT_SECRET,
+    authUrl: "https://accounts.google.com/o/oauth2/v2/auth",
+    tokenUrl: "https://oauth2.googleapis.com/token",
+    scopes: ["openid", "email", "profile", "https://www.googleapis.com/auth/gmail.readonly", "https://www.googleapis.com/auth/gmail.send"],
+    extraAuth: { access_type: "offline", prompt: "consent" },
+    pkce: true
+  },
+  gmail4: {
+    name: "Gmail 4",
+    clientId: process.env.GOOGLE4_CLIENT_ID,
+    clientSecret: process.env.GOOGLE4_CLIENT_SECRET,
+    authUrl: "https://accounts.google.com/o/oauth2/v2/auth",
+    tokenUrl: "https://oauth2.googleapis.com/token",
+    scopes: ["openid", "email", "profile", "https://www.googleapis.com/auth/gmail.readonly", "https://www.googleapis.com/auth/gmail.send"],
+    extraAuth: { access_type: "offline", prompt: "consent" },
+    pkce: true
+  },
   facebook: {
     name: "Facebook",
     clientId: process.env.META_APP_ID,
@@ -200,7 +220,7 @@ const server = http.createServer(async (req, res) => {
 
   try {
     if (url.pathname === "/api/inbox") {
-      const emailProviders = ["gmail", "outlook", "gmail2", "outlook2"];
+      const emailProviders = ["gmail", "outlook", "gmail2", "outlook2", "gmail3", "gmail4"];
       const connectedAccounts = emailProviders.filter((id) => tokens.has(id));
       // Mail sync adapters fill this list after OAuth connection.
       // Shape: { id, account, from, subject, date, snippet }

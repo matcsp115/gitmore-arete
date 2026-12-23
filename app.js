@@ -1,17 +1,23 @@
 const PROVIDERS = [
-  { id: "gmail", name: "Gmail", type: "email", icon: "✉️", blurb: "Read, search, draft and send. Needs Google Cloud OAuth.", scopes: "Gmail read + send" },
+  { id: "gmail", name: "Gmail 1", type: "email", icon: "✉️", blurb: "Read, search, draft and send. Needs Google Cloud OAuth.", scopes: "Gmail read + send" },
   { id: "outlook", name: "Outlook", type: "email", icon: "📬", blurb: "Microsoft mail in the same inbox view.", scopes: "Mail read + send" },
   { id: "gmail2", name: "Gmail 2", type: "email", icon: "✉️", blurb: "Second Gmail account. Needs its own Google Cloud OAuth client.", scopes: "Gmail read + send" },
   { id: "outlook2", name: "Outlook 2", type: "email", icon: "📬", blurb: "Second Outlook / Microsoft account.", scopes: "Mail read + send" },
+  { id: "gmail3", name: "Gmail 3", type: "email", icon: "✉️", blurb: "Third Gmail account, combined by time below.", scopes: "Gmail read + send" },
+  { id: "gmail4", name: "Gmail 4", type: "email", icon: "✉️", blurb: "Fourth Gmail account, combined by time below.", scopes: "Gmail read + send" },
   { id: "facebook", name: "Facebook", type: "social", icon: "👍", blurb: "Page posts and comments via Meta.", scopes: "Pages + manage posts" },
   { id: "instagram", name: "Instagram", type: "social", icon: "📷", blurb: "Posts, captions and media via Meta.", scopes: "Instagram basic + publish" },
   { id: "discord", name: "Discord", type: "social", icon: "💬", blurb: "Server/channel posts via bot or webhook.", scopes: "Identify + guilds; bot/webhook to post" }
 ];
 
+// Final inbox model: accounts stay separate, mail is combined newest first.
 const DEMO_INBOX = [
-  { from: "Gmail", title: "Connect Gmail to replace this demo item", tag: "setup" },
-  { from: "Outlook", title: "Connect Outlook for a second inbox here", tag: "setup" },
-  { from: "arete", title: "Today’s post draft is ready for your approval", tag: "daily" }
+  { account: "Gmail 2", from: "GitHub", title: "Your email was verified", tag: "verified", time: "17:20" },
+  { account: "Gmail 1", from: "Google", title: "Security alert: new sign-in", tag: "security", time: "17:05" },
+  { account: "Gmail 4", from: "Discord", title: "New message in your server", tag: "social", time: "16:48" },
+  { account: "Gmail 3", from: "Outlook team", title: "Welcome to your combined inbox", tag: "setup", time: "16:30" },
+  { account: "Outlook", from: "Microsoft", title: "Account activity summary", tag: "daily", time: "15:12" },
+  { account: "Gmail 1", from: "arete", title: "Today’s post draft is ready for your approval", tag: "daily", time: "09:00" }
 ];
 
 const $ = (id) => document.getElementById(id);
@@ -180,9 +186,19 @@ $("improve").addEventListener("click", () => {
   $("draft-status").textContent = "arete suggested a new draft. Edit it before approving.";
 });
 
-$("inbox").innerHTML = DEMO_INBOX.map((item) => `
-  <li><strong>${escapeHtml(item.from)} · ${escapeHtml(item.tag)}</strong><span>${escapeHtml(item.title)}</span></li>
-`).join("");
+function renderInbox(filter = "all") {
+  const items = DEMO_INBOX
+    .filter((item) => filter === "all" || item.account === filter)
+    .slice()
+    .sort((a, b) => String(b.time).localeCompare(String(a.time)));
+  $("inbox").innerHTML = items.length ? items.map((item) => `
+    <li><strong>${escapeHtml(item.time)} · ${escapeHtml(item.account)} · ${escapeHtml(item.from)}</strong><span>${escapeHtml(item.title)} · ${escapeHtml(item.tag)}</span></li>
+  `).join("") : "<li><strong>No mail</strong><span>No demo mail for this account yet.</span></li>";
+}
+document.querySelectorAll("[data-inbox-filter]").forEach((button) => {
+  button.addEventListener("click", () => renderInbox(button.dataset.inboxFilter));
+});
+renderInbox();
 
 const params = new URLSearchParams(location.search);
 if (params.get("connected")) logActivity(`Connected ${params.get("connected")}`);
@@ -205,10 +221,10 @@ function emailRows() {
     Snippet: "Added by Mattias after verification. Connect OAuth to sync real mail."
   }));
   return [...verified, ...DEMO_INBOX.map((item) => ({
-    Account: item.from,
+    Account: item.account || item.from,
     From: item.from,
     Subject: item.title,
-    Date: new Date().toISOString().slice(0, 10),
+    Date: `${new Date().toISOString().slice(0, 10)} ${item.time || ""}`.trim(),
     Status: item.tag,
     Snippet: "Demo row — connect Gmail/Outlook to export real mail."
   }))];
@@ -354,7 +370,7 @@ async function checkEmailAlerts() {
     for (const email of data.emails || []) {
       const id = String(email.id || `${email.account}-${email.date}-${email.subject}`);
       const isVerifiedAccount = !verified.size || verified.has(String(email.account || "").toLowerCase())
-        || ["gmail", "outlook", "gmail2", "outlook2"].includes(email.account);
+        || ["gmail", "outlook", "gmail2", "outlook2", "gmail3", "gmail4"].includes(email.account);
       if (isVerifiedAccount && !seenEmailIds.has(id)) {
         seenEmailIds.add(id);
         showEmailAlert(email);

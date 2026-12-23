@@ -124,3 +124,12 @@ GitHub Pages alone cannot read an inbox: alerts need the Node backend running
 with the email account connected via OAuth and mail sync enabled. For alerts
 in arete chat even when the dashboard is closed, connect Gmail to arete and
 ask arete to watch for new mail.
+
+## Final Gmail view (3–4 Gmail accounts)
+
+Each Gmail account connects separately (Gmail 1–4 cards, each with its own
+connected status and address). The unified inbox then combines mail from all
+connected Gmail/Outlook accounts into one list sorted newest first, with a
+label showing which account each email belongs to. Filter buttons show All
+accounts or one account only. Excel export includes every account in the
+Emails sheet with account, time, sender, subject and status.

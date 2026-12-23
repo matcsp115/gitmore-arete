@@ -24,8 +24,8 @@
     </header>
 
     <section class="stats" aria-label="Summary">
-      <article><strong id="stat-accounts">7</strong><span>accounts to connect</span></article>
-      <article><strong id="stat-email">4</strong><span>email inboxes</span></article>
+      <article><strong id="stat-accounts">9</strong><span>accounts to connect</span></article>
+      <article><strong id="stat-email">6</strong><span>email inboxes</span></article>
       <article><strong id="stat-social">3</strong><span>social channels</span></article>
       <article><strong id="stat-queue">0</strong><span>posts in queue</span></article>
     </section>
@@ -68,6 +68,15 @@
       <article class="card">
         <p class="label">Unified inbox</p>
         <h2>Needs attention</h2>
+        <div class="row" id="inbox-filters">
+          <button type="button" class="ghost" data-inbox-filter="all">All accounts</button>
+          <button type="button" class="ghost" data-inbox-filter="Gmail 1">Gmail 1</button>
+          <button type="button" class="ghost" data-inbox-filter="Gmail 2">Gmail 2</button>
+          <button type="button" class="ghost" data-inbox-filter="Gmail 3">Gmail 3</button>
+          <button type="button" class="ghost" data-inbox-filter="Gmail 4">Gmail 4</button>
+          <button type="button" class="ghost" data-inbox-filter="Outlook">Outlook</button>
+        </div>
+        <p class="muted small">Final view: every Gmail account stays separate above, and all mail is combined here newest first. Use filters to see one account only.</p>
         <ul id="inbox" class="list"></ul>
         <p class="muted small">Demo items until Gmail/Outlook are connected and synced.</p>
         <h3>My verified emails</h3>
