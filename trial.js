@@ -15,6 +15,8 @@ const store = (key, fallback) => { try { return JSON.parse(localStorage.getItem(
 const save = (key, value) => localStorage.setItem(key, JSON.stringify(value));
 const esc = (value) => String(value ?? "").replace(/[<>&"']/g, (c) => ({"<":"&lt;",">":"&gt;", "&":"&amp;", '"':"&quot;", "'":"&#39;"}[c]));
 let users = store("arete-trial-users", []);
+// Subscriber page privacy: never show other subscribers
+users = users.filter((u) => u.email === store("arete-trial-session", null));
 let session = store("arete-trial-session", null);
 let inbox = store("arete-trial-inbox", [
   { account: "Gmail", from: "arete", subject: "Welcome to your trial dashboard", time: "09:00" },
@@ -43,23 +45,6 @@ function render() {
   ];
   $("journey").innerHTML = steps.map(([label, done]) =>
     `<li><strong>${done ? "✓" : "○"} ${label}</strong><span>${done ? "Done" : "Waiting"}</span></li>`).join("");
-
-  const pending = users.filter((u) => u.status === "pending").length;
-  const approved = users.filter((u) => u.status === "approved").length;
-  $("admin-stats").textContent = `${users.length} subscribers · ${pending} pending approval · ${approved} approved`;
-  $("admin-users").innerHTML = users.length ? users.map((u, i) => `
-    <li><strong>${esc(u.name)} · ${esc(u.status)}</strong>
-    <span>${esc(u.email)} · ${esc(u.plan)} · Connected: ${Object.keys(u.connections || {}).filter((k) => u.connections[k]).join(", ") || "none"}</span>
-    <span>
-      <button type="button" data-approve="${i}">Approve</button>
-      <button type="button" class="ghost" data-reject="${i}">Reject</button>
-      <button type="button" class="ghost" data-pause="${i}">Pause</button>
-    </span></li>`).join("")
-    : "<li><strong>No subscribers yet</strong><span>Sign up on the left or add a demo subscriber.</span></li>";
-
-  document.querySelectorAll("[data-approve]").forEach((b) => b.onclick = () => { users[+b.dataset.approve].status = "approved"; persist(); render(); });
-  document.querySelectorAll("[data-reject]").forEach((b) => b.onclick = () => { users[+b.dataset.reject].status = "rejected"; persist(); render(); });
-  document.querySelectorAll("[data-pause]").forEach((b) => b.onclick = () => { users[+b.dataset.pause].status = "paused"; persist(); render(); });
 
   $("connections").innerHTML = providers.map((name) => {
     const on = Boolean(user?.connections?.[name]);
@@ -120,19 +105,6 @@ $("login").onclick = async () => {
   } catch (e) { alert(e.message + " If you just signed up, confirm your email first."); }
 };
 $("logout").onclick = () => { session = null; persist(); render(); };
-$("seed-demo").onclick = () => {
-  const n = users.length + 1;
-  users.push({ name: `Demo Subscriber ${n}`, email: `demo${n}@example.com`, password: "demo123", plan: "Free trial", status: "pending", connections: {}, createdAt: new Date().toISOString() });
-  persist(); render();
-};
-$("export-users").onclick = () => {
-  const rows = [["Name","Email","Plan","Status","Connections","Created"],
-    ...users.map((u) => [u.name, u.email, u.plan, u.status, Object.keys(u.connections || {}).filter((k) => u.connections[k]).join("; "), u.createdAt])];
-  const csv = rows.map((r) => r.map((c) => `"${String(c ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-  a.download = "arete-subscribers.csv"; a.click(); URL.revokeObjectURL(a.href);
-};
 $("add-test-email").onclick = () => {
   const user = currentUser();
   if (!user || user.status !== "approved") return alert("Approved subscriber login needed for email test.");
