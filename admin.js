@@ -56,9 +56,9 @@ function render() {
       <p class="muted small">Connected: ${Object.keys(u.connections || {}).filter((k) => u.connections[k]).join(", ") || "none"}</p>
       <p>${stages.map(([key, label]) => `<span class="pill ${stageDone(u, key) ? "on" : ""}">${stageDone(u, key) ? "✓" : "○"} ${label}</span>`).join(" ")}</p>
       <div class="row">
-        <button type="button" data-approve="${i}">Approve + email confirm</button>
-        <button type="button" class="ghost" data-reject="${i}">Reject</button>
-        <button type="button" class="ghost" data-pause="${i}">Pause</button>
+        <button type="button" class="btn-wait" data-approve="${i}">${u.status==="pending"?"⏳ Wait approve":"Approve + email"}</button>
+        <button type="button" class="btn-approved" data-approve="${i}">✓ Approve</button>
+        <button type="button" class="btn-pend" data-pause="${i}">● Pend</button>
         <select data-stage="${i}">
           ${stages.map(([key, label]) => `<option value="${key}">${label}</option>`).join("")}
         </select>
