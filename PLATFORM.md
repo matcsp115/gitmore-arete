@@ -60,3 +60,74 @@ GitHub → gives Mattias a test link → Mattias replies with small corrections.
 - Nothing posts without the user's approval.
 - Real user data never in the public GitHub repo.
 - Every build ends with: test link + what to click + what to reply.
+
+## Managing hundreds/thousands of subscribers (minimal support)
+
+Subscribers never see GitHub or code. They only see a simple front end:
+sign up → choose plan → connect accounts with official sign-in buttons →
+write post → approve → done. Mattias manages everything from one Admin
+dashboard; arete automates the repetitive work.
+
+### Subscriber journey (no coding, no GitHub)
+
+1. Landing page: clear promise, pricing, "Start free trial".
+2. Sign up with email or Google; verify email; choose plan.
+3. Onboarding wizard, one step per screen:
+   - Connect email (Gmail/Outlook official sign-in, or skip)
+   - Connect social (Discord, Facebook Page, Instagram official sign-in)
+   - Set daily post time and timezone
+   - Write first post with arete help, approve it
+4. Daily dashboard: combined inbox, alerts, post queue, Excel export.
+5. Help inside the product: short videos, one-tap "Ask arete", status page.
+
+### Approval workflow (efficient for Mattias)
+
+- Auto-approve: verified email + trial plan + connected account = active.
+  No manual work for normal subscribers.
+- Review queue only for exceptions: payment failed, account flagged,
+  social connection rejected by provider, abuse/spam signals, refund request.
+- Admin dashboard lists: New today, Trial ending, Payment issues,
+  Connection errors, Support requests — each with one-tap actions:
+  Approve / Extend trial / Pause / Message user / Refund (Stripe).
+- Bulk actions: select many users, send announcement, extend trials,
+  export user list to Excel.
+- Roles: Owner (Mattias), Support helper (limited), Subscriber.
+  Helpers never see subscriber email content or tokens.
+
+### Connection management at scale
+
+- Each subscriber's Gmail/Outlook/social tokens stored encrypted per user;
+  users can disconnect anytime; tokens auto-refresh; expired connections
+  show a friendly "Reconnect" button to the user, not a support ticket.
+- Health checks every 15 minutes: connection OK / needs reconnect /
+  provider limit. Admin sees counts, not individual mail.
+- Provider app reviews (Meta/Google/Microsoft) done once for the platform,
+  so subscribers just tap Connect and approve on the official page.
+- Rate limits and queues: posts publish through a queue with retries;
+  users see "Scheduled / Published / Needs attention" in plain words.
+
+### Minimal technical support
+
+- Self-service: password reset, reconnect account, change plan, cancel,
+  download Excel, delete account and data.
+- arete first-line support: in-app help answers common questions, checks
+  connection health, and only escalates real problems to Mattias with a
+  summary and suggested action.
+- Templates: welcome, trial ending, payment failed, reconnect account,
+  new feature — sent automatically by email/WhatsApp where consented.
+- Status + announcements page reduces "is it down?" messages.
+
+### Business controls
+
+- Plans: Free trial, Basic (1 email + 2 social), Pro (4 email + all social),
+  Team later. Stripe handles payment, invoices, failed-payment retries.
+- Metrics for Mattias: subscribers, trial→paid %, revenue, active posters,
+  connection errors, support tickets per 100 users.
+- Safety: privacy policy, terms, data deletion, audit log, backups,
+  abuse/spam limits, nothing posts without subscriber approval.
+
+### Scale path
+
+- Cloudflare Pages/Workers/D1/R2 scales from tens to thousands of users
+  without servers for Mattias to manage.
+- Start invite-only beta (10–50 users), fix onboarding, then open sign-up.
