@@ -16,6 +16,7 @@ const DEMO_INBOX = [
 
 const $ = (id) => document.getElementById(id);
 let connections = {};
+let backendAvailable = false;
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (c) => ({
@@ -57,7 +58,9 @@ async function loadConnections() {
     const response = await fetch("/api/connections", { headers: { accept: "application/json" } });
     if (!response.ok) throw new Error("backend unavailable");
     connections = (await response.json()).connections || {};
+    backendAvailable = true;
   } catch {
+    backendAvailable = false;
     connections = Object.fromEntries(PROVIDERS.map((p) => [p.id, { connected: false, configured: false }]));
   }
   renderProviders();
@@ -71,7 +74,9 @@ function renderProviders() {
       : state.configured ? "Ready to connect" : "Setup needed in .env";
     const action = state.connected
       ? `<button type="button" class="ghost" data-disconnect="${provider.id}">Disconnect</button>`
-      : `<a class="button" href="/auth/${provider.id}">Connect ${provider.name}</a>`;
+      : backendAvailable
+        ? `<a class="button" href="/auth/${provider.id}">Connect ${provider.name}</a>`
+        : `<button type="button" data-connect-soon="${provider.id}">Connect ${provider.name}</button>`;
     return `
       <article class="provider">
         <div class="provider-top"><span class="provider-icon" aria-hidden="true">${provider.icon}</span>
@@ -84,6 +89,14 @@ function renderProviders() {
       </article>`;
   }).join("");
 
+  document.querySelectorAll("[data-connect-soon]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const provider = PROVIDERS.find((item) => item.id === button.dataset.connectSoon);
+      const message = `${provider.name} connection needs the dashboard backend running with OAuth setup. GitHub Pages is the test/design version, so Connect cannot sign in here yet — no 404, nothing is broken. Test verified emails, alerts, post queue and Excel here first.`;
+      logActivity(message);
+      alert(message);
+    });
+  });
   document.querySelectorAll("[data-disconnect]").forEach((button) => {
     button.addEventListener("click", async () => {
       await fetch(`/api/disconnect/${button.dataset.disconnect}`, { method: "POST" }).catch(() => {});
