@@ -1,6 +1,8 @@
 const PROVIDERS = [
   { id: "gmail", name: "Gmail", type: "email", icon: "✉️", blurb: "Read, search, draft and send. Needs Google Cloud OAuth.", scopes: "Gmail read + send" },
   { id: "outlook", name: "Outlook", type: "email", icon: "📬", blurb: "Microsoft mail in the same inbox view.", scopes: "Mail read + send" },
+  { id: "gmail2", name: "Gmail 2", type: "email", icon: "✉️", blurb: "Second Gmail account. Needs its own Google Cloud OAuth client.", scopes: "Gmail read + send" },
+  { id: "outlook2", name: "Outlook 2", type: "email", icon: "📬", blurb: "Second Outlook / Microsoft account.", scopes: "Mail read + send" },
   { id: "facebook", name: "Facebook", type: "social", icon: "👍", blurb: "Page posts and comments via Meta.", scopes: "Pages + manage posts" },
   { id: "instagram", name: "Instagram", type: "social", icon: "📷", blurb: "Posts, captions and media via Meta.", scopes: "Instagram basic + publish" },
   { id: "discord", name: "Discord", type: "social", icon: "💬", blurb: "Server/channel posts via bot or webhook.", scopes: "Identify + guilds; bot/webhook to post" }
@@ -181,14 +183,22 @@ loadConnections();
 // Demo rows are exported until Gmail/Outlook/social accounts are connected
 // and synced by the backend; then the same export uses the synced rows.
 function emailRows() {
-  return DEMO_INBOX.map((item) => ({
+  const verified = store("arete-verified-emails", []).map((item) => ({
+    Account: item.label || "Verified email",
+    From: item.email,
+    Subject: "Verified email account",
+    Date: item.addedAt ? item.addedAt.slice(0, 10) : "",
+    Status: "verified",
+    Snippet: "Added by Mattias after verification. Connect OAuth to sync real mail."
+  }));
+  return [...verified, ...DEMO_INBOX.map((item) => ({
     Account: item.from,
     From: item.from,
     Subject: item.title,
     Date: new Date().toISOString().slice(0, 10),
     Status: item.tag,
     Snippet: "Demo row — connect Gmail/Outlook to export real mail."
-  }));
+  }))];
 }
 function socialRows() {
   const rows = [];
@@ -263,3 +273,41 @@ $("export-social-csv").addEventListener("click", () => {
   download("arete-social-media.csv", toCsv(socialRows()), "text/csv");
   $("export-status").textContent = "Social Media CSV downloaded.";
 });
+
+// ---- Verified email list (addresses only, never passwords) ----
+let verifiedEmails = store("arete-verified-emails", []);
+function renderVerifiedEmails() {
+  $("verified-emails").innerHTML = verifiedEmails.length
+    ? verifiedEmails.map((item, index) => `
+      <li><strong>${escapeHtml(item.label || "Verified email")} · verified ✓</strong>
+      <span>${escapeHtml(item.email)}</span>
+      <span><button type="button" class="ghost small-button" data-remove-email="${index}">Remove</button></span></li>`).join("")
+    : "<li><strong>No verified emails added yet</strong><span>Add each verified address above; it will be included in Excel.</span></li>";
+  document.querySelectorAll("[data-remove-email]").forEach((button) => {
+    button.addEventListener("click", () => {
+      verifiedEmails.splice(Number(button.dataset.removeEmail), 1);
+      save("arete-verified-emails", verifiedEmails);
+      renderVerifiedEmails();
+    });
+  });
+}
+$("add-verified-email").addEventListener("click", () => {
+  const email = $("verified-email").value.trim().toLowerCase();
+  const label = $("verified-label").value.trim() || "Verified email";
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+    $("export-status").textContent = "Please enter a valid email address.";
+    return;
+  }
+  if (verifiedEmails.some((item) => item.email === email)) {
+    $("export-status").textContent = "That email is already included.";
+    return;
+  }
+  verifiedEmails.push({ email, label, addedAt: new Date().toISOString() });
+  save("arete-verified-emails", verifiedEmails);
+  $("verified-email").value = "";
+  $("verified-label").value = "";
+  $("export-status").textContent = `${email} included as verified. It will appear in the Excel Emails sheet.`;
+  logActivity(`Added verified email ${email}`);
+  renderVerifiedEmails();
+});
+renderVerifiedEmails();

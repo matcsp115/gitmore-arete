@@ -24,8 +24,8 @@
     </header>
 
     <section class="stats" aria-label="Summary">
-      <article><strong id="stat-accounts">5</strong><span>accounts to connect</span></article>
-      <article><strong id="stat-email">2</strong><span>email inboxes</span></article>
+      <article><strong id="stat-accounts">7</strong><span>accounts to connect</span></article>
+      <article><strong id="stat-email">4</strong><span>email inboxes</span></article>
       <article><strong id="stat-social">3</strong><span>social channels</span></article>
       <article><strong id="stat-queue">0</strong><span>posts in queue</span></article>
     </section>
@@ -70,6 +70,14 @@
         <h2>Needs attention</h2>
         <ul id="inbox" class="list"></ul>
         <p class="muted small">Demo items until Gmail/Outlook are connected and synced.</p>
+        <h3>My verified emails</h3>
+        <p class="muted small">Add each email you verified on GitHub / Google / Microsoft. Only the address and label are saved in this browser — never a password. They are included in the Excel Emails sheet.</p>
+        <div class="row">
+          <input id="verified-email" type="email" placeholder="name@example.com" autocomplete="email">
+          <input id="verified-label" type="text" placeholder="Label, e.g. Gmail 2">
+          <button id="add-verified-email" type="button">Add verified email</button>
+        </div>
+        <ul id="verified-emails" class="list"></ul>
         <h3>Excel export</h3>
         <p class="muted small">One workbook, two sheets: <strong>Emails</strong> (Gmail + Outlook) and <strong>Social Media</strong> (Facebook, Instagram, Discord posts/queue).</p>
         <div class="row">

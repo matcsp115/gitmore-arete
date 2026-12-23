@@ -104,3 +104,12 @@ Discord connections do not need Google Cloud.
   on GitHub (issue or file edit) and have arete read it back, plus GitHub
   email notification setup. Note: arete reads the repository through GitHub;
   GitHub notification emails go to Mattias, not arete.
+
+## Multiple verified emails
+
+The dashboard includes Gmail, Outlook, Gmail 2, and Outlook 2 connection
+cards. In **My verified emails**, Mattias can add every email address he has
+verified (address + label only, never a password). Those verified emails are
+included in the Excel **Emails** sheet. Live mail sync for each account still
+needs that account's OAuth connection (Google Cloud for Gmail accounts,
+Microsoft Entra for Outlook accounts).

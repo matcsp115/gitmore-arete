@@ -60,6 +60,29 @@ const PROVIDERS = {
     tokenUrl: `https://graph.facebook.com/${META_VERSION}/oauth/access_token`,
     scopes: ["instagram_basic", "instagram_content_publish", "pages_show_list"]
   },
+  gmail2: {
+    name: "Gmail 2",
+    clientId: process.env.GOOGLE2_CLIENT_ID,
+    clientSecret: process.env.GOOGLE2_CLIENT_SECRET,
+    authUrl: "https://accounts.google.com/o/oauth2/v2/auth",
+    tokenUrl: "https://oauth2.googleapis.com/token",
+    scopes: [
+      "openid", "email", "profile",
+      "https://www.googleapis.com/auth/gmail.readonly",
+      "https://www.googleapis.com/auth/gmail.send"
+    ],
+    extraAuth: { access_type: "offline", prompt: "consent" },
+    pkce: true
+  },
+  outlook2: {
+    name: "Outlook 2",
+    clientId: process.env.MICROSOFT2_CLIENT_ID,
+    clientSecret: process.env.MICROSOFT2_CLIENT_SECRET,
+    authUrl: "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
+    tokenUrl: "https://login.microsoftonline.com/common/oauth2/v2.0/token",
+    scopes: ["openid", "profile", "offline_access", "User.Read", "Mail.Read", "Mail.Send"],
+    pkce: true
+  },
   facebook: {
     name: "Facebook",
     clientId: process.env.META_APP_ID,
