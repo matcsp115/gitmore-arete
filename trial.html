@@ -36,7 +36,7 @@ input,textarea,select{background:#fff;color:var(--text)}
         <input id="email" type="email" placeholder="Email" autocomplete="email">
       </div>
       <div class="row">
-        <input id="password" type="password" placeholder="Password (trial only)" autocomplete="current-password">
+        <input id="password" type="password" placeholder="Password" autocomplete="current-password">
         <select id="plan">
           <option>Free trial</option><option>Basic</option><option>Pro</option>
         </select>
@@ -46,7 +46,7 @@ input,textarea,select{background:#fff;color:var(--text)}
         <button id="login" type="button" class="ghost">Log in</button>
         <button id="logout" type="button" class="ghost">Log out</button>
       </div>
-      <p id="auth-status" class="muted small">Not logged in. Trial data stays in this browser only — real accounts come with Cloudflare login.</p>
+      <p id="auth-status" class="muted small">Not logged in. Sign up, confirm your email, then log in to your arete subscriber dashboard.</p>
       <h3>Your journey</h3>
       <ul id="journey" class="list"></ul>
     </article>
@@ -56,7 +56,7 @@ input,textarea,select{background:#fff;color:var(--text)}
     <article class="card">
       <p class="label">Approved user dashboard</p>
       <h2>Connect email + social</h2>
-      <p class="muted small">Approved subscribers tap Connect. Trial mode marks the connection ready; live OAuth turns on with Cloudflare + provider apps.</p>
+      <p class="muted small">Approved subscribers tap Connect to mark each account ready. Live account sign-in is the next step — nothing connects or posts without your approval.</p>
       <div id="connections" class="row"></div>
       <h3>Test email handling</h3>
       <div class="row">
@@ -87,6 +87,6 @@ input,textarea,select{background:#fff;color:var(--text)}
 
   <footer>arete subscriber dashboard</footer>
 </main>
-<script src="trial.js?v=trial1"></script>
+<script src="trial.js?v=trial2"></script>
 </body>
 </html>

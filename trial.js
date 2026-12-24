@@ -34,7 +34,7 @@ function render() {
   $("auth-status").textContent = isAdmin()
     ? "Logged in as Admin. Approve subscribers on the right."
     : user ? `Logged in as ${user.name} (${user.email}) · Plan: ${user.plan} · Status: ${user.status}`
-    : "Not logged in. Trial data stays in this browser only — real accounts come with Cloudflare login.";
+    : "Not logged in. Sign up, confirm your email, then log in to your arete subscriber dashboard.";
 
   const steps = [
     ["1. Sign up", Boolean(user || isAdmin())],
